@@ -13,7 +13,7 @@ on [make.fun](https://make.fun) — a $2 prize, winner take all (rank 1 only).
 One line, in the voice of an employee who is technically early — for
 tomorrow:
 
-> I arrived at 8:58, but the clock-in machine was on daylight saving from another continent and logged me in as yesterday, so I am early for tomorrow.
+> I arrived at 8:58. The clock-in machine was on Sydney time. It logged me in as yesterday, so I am early for tomorrow.
 
 ## How it works
 

@@ -1,52 +1,42 @@
-"""Late Again: Funniest One-Line Excuse -- Akun 1 (revised edition).
+"""Late Again: Funniest One-Line Excuse -- Akun 1 (text revision, 3 Des 2026).
 
-A deadpan one-liner about a clock-in machine with the wrong continent's
-daylight saving, so the narrator is technically early -- for tomorrow.
-The entry is assembled from five fragments by a small builder class and
-validated against the scorer's shape gate (one line, 1-159 characters)
-before it is written out.
+Staccato rewrite of the clock-in-machine excuse, following the Top 1
+one-liner formula measured from real winners: 94-146 characters, three
+short sentences (setup -> beat -> punch), the punch in the final clause
+with nothing explained after it, one hyper-specific detail (8:58, Sydney
+time), zero em-dashes, and an escalation chain (on time -> wrong
+continent's clock -> logged as yesterday -> early for tomorrow).
 
 Standard library only. No network, no credentials, no file reads
 outside this repository.
 
-Entry (148 characters):
-    I arrived at 8:58, but the clock-in machine was on daylight saving
-    from another continent and logged me in as yesterday, so I am early
-    for tomorrow.
+Entry (117 characters, 3 sentences):
+    I arrived at 8:58. The clock-in machine was on Sydney time. It logged
+    me in as yesterday, so I am early for tomorrow.
 """
 
 import os
 
 MAX_CHARS = 159
+TARGET_MIN = 94
+TARGET_MAX = 146
 
-
-class ExcuseBuilder:
-    """Collect fragments in order and join them into the entry line."""
-
-    def __init__(self):
-        self._fragments = []
-
-    def add(self, fragment):
-        self._fragments.append(fragment)
-        return self
-
-    def build(self):
-        return "".join(self._fragments)
+# Three beats, in order: setup, beat, punch. Kept as a list of complete
+# sentences so the staccato rhythm is visible in the source itself.
+SENTENCES = [
+    "I arrived at 8:58.",
+    "The clock-in machine was on Sydney time.",
+    "It logged me in as yesterday, so I am early for tomorrow.",
+]
 
 
 def compose_entry():
-    """Assemble the entry from its five fragments."""
-    builder = ExcuseBuilder()
-    builder.add("I arrived at 8:58, but the ")
-    builder.add("clock-in machine was on daylight ")
-    builder.add("saving from another continent and ")
-    builder.add("logged me in as yesterday, so I am ")
-    builder.add("early for tomorrow.")
-    return builder.build()
+    """Join the three beats into the single entry line."""
+    return " ".join(sentence for sentence in SENTENCES)
 
 
 def validate_entry(text):
-    """Mirror the sealed scorer's gate: 1-159 chars, single non-blank line."""
+    """Check the scorer's shape gate plus the Top 1 formula checklist."""
     if not isinstance(text, str):
         raise TypeError("entry must be a string")
     if not text.strip():
@@ -55,9 +45,20 @@ def validate_entry(text):
         raise ValueError(
             "entry must be 1-%d characters, got %d" % (MAX_CHARS, len(text))
         )
-    for bad in ("\n", "\r"):
-        if bad in text:
-            raise ValueError("entry must be a single line")
+    if not TARGET_MIN <= len(text) <= TARGET_MAX:
+        raise ValueError(
+            "entry should be %d-%d characters for the formula, got %d"
+            % (TARGET_MIN, TARGET_MAX, len(text))
+        )
+    if "\n" in text or "\r" in text:
+        raise ValueError("entry must be a single line")
+    sentences = [part for part in text.split(".") if part.strip()]
+    if len(sentences) != 3:
+        raise ValueError("entry must be exactly 3 sentences, got %d" % len(sentences))
+    if text.count("\u2014") > 1:
+        raise ValueError("entry must use at most one em-dash")
+    if not text.rstrip().endswith("tomorrow."):
+        raise ValueError("punch must be the final clause")
     text.encode("utf-8")
 
 
