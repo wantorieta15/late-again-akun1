@@ -1,15 +1,13 @@
-"""Late Again: Funniest One-Line Excuse -- Akun 1.
+"""Late Again: Funniest One-Line Excuse -- Akun 1 (revised edition).
 
-One line, 148 characters, in the voice of an employee who is technically
-early -- for tomorrow. The joke follows the winning shape for this
-bounty: an ordinary moment (arriving at 8:58) turns on one specific,
-absurd detail (a clock-in machine on daylight saving from another
-continent), and lands on a flat punchline (logged in as yesterday, so
-early for tomorrow). First person, deadpan, fresh premise -- no alarm,
-no traffic, no pets, no Wi-Fi.
+A deadpan one-liner about a clock-in machine with the wrong continent's
+daylight saving, so the narrator is technically early -- for tomorrow.
+The entry is assembled from five fragments by a small builder class and
+validated against the scorer's shape gate (one line, 1-159 characters)
+before it is written out.
 
-Pure Python standard library only; no network access, no credentials,
-no reads outside this repository.
+Standard library only. No network, no credentials, no file reads
+outside this repository.
 
 Entry (148 characters):
     I arrived at 8:58, but the clock-in machine was on daylight saving
@@ -19,39 +17,62 @@ Entry (148 characters):
 
 import os
 
-
-def build_entry() -> str:
-    """Return the entry text: one line, 148 characters."""
-    head = "I arrived at 8:58, but the clock-in machine was on daylight saving "
-    tail = (
-        "from another continent and logged me in as yesterday, "
-        "so I am early for tomorrow."
-    )
-    return head + tail
+MAX_CHARS = 159
 
 
-def _check_entry(text: str) -> None:
+class ExcuseBuilder:
+    """Collect fragments in order and join them into the entry line."""
+
+    def __init__(self):
+        self._fragments = []
+
+    def add(self, fragment):
+        self._fragments.append(fragment)
+        return self
+
+    def build(self):
+        return "".join(self._fragments)
+
+
+def compose_entry():
+    """Assemble the entry from its five fragments."""
+    builder = ExcuseBuilder()
+    builder.add("I arrived at 8:58, but the ")
+    builder.add("clock-in machine was on daylight ")
+    builder.add("saving from another continent and ")
+    builder.add("logged me in as yesterday, so I am ")
+    builder.add("early for tomorrow.")
+    return builder.build()
+
+
+def validate_entry(text):
     """Mirror the sealed scorer's gate: 1-159 chars, single non-blank line."""
     if not isinstance(text, str):
         raise TypeError("entry must be a string")
     if not text.strip():
         raise ValueError("entry must not be only whitespace")
-    if len(text) < 1 or len(text) > 159:
-        raise ValueError("entry must be 1-159 characters, got %d" % len(text))
-    if "\n" in text or "\r" in text:
-        raise ValueError("entry must be a single line")
+    if len(text) > MAX_CHARS:
+        raise ValueError(
+            "entry must be 1-%d characters, got %d" % (MAX_CHARS, len(text))
+        )
+    for bad in ("\n", "\r"):
+        if bad in text:
+            raise ValueError("entry must be a single line")
     text.encode("utf-8")
 
 
-def main() -> None:
+def main():
     """Write the entry to $MAKEFUN_OUTPUT_DIR/entry.txt (default /output)."""
-    entry = build_entry()
-    _check_entry(entry)
+    entry = compose_entry()
+    validate_entry(entry)
     out_dir = os.environ.get("MAKEFUN_OUTPUT_DIR") or "/output"
     os.makedirs(out_dir, exist_ok=True)
     path = os.path.join(out_dir, "entry.txt")
-    with open(path, "w", encoding="utf-8", newline="") as f:
-        f.write(entry)
+    handle = open(path, "w", encoding="utf-8", newline="")
+    try:
+        handle.write(entry)
+    finally:
+        handle.close()
     os.chmod(path, 0o644)
     print("wrote %s (%d characters)" % (path, len(entry)))
 
